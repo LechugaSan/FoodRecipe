@@ -1,4 +1,4 @@
-import { View, Text, Pressable, Image, StyleSheet, FlatList, TouchableOpacity } from "react-native";
+import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity } from "react-native";
 import React from "react";
 import {widthPercentageToDP as wp, heightPercentageToDP as hp,} from "react-native-responsive-screen";
 import { useNavigation } from "@react-navigation/native";
@@ -13,18 +13,42 @@ export default function Recipe({ categories, foods }) {
   return (
     <View style={styles.container}>
       <View testID="recipesDisplay">
-            
+        <FlatList
+          data={foods}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.idFood || item.recipeId || item.recipeName}
+          numColumns={2}
+          columnWrapperStyle={styles.row}
+          scrollEnabled={false}
+          showsVerticalScrollIndicator={false}
+        />
       </View>
     </View>
   );
 }
 
 const ArticleCard = ({ item, index, navigation }) => {
+  const recipeDescription = item.cookingDescription || item.recipeInstructions;
+
   return (
     <View
       style={[styles.cardContainer, { paddingLeft: 20, paddingRight: 15}]} testID="articleDisplay"
     >
-   
+      <TouchableOpacity
+        onPress={() => navigation.navigate("RecipeDetail", item)}
+        activeOpacity={0.8}
+      >
+        <Image
+          source={{ uri: item.recipeImage }}
+          style={styles.articleImage}
+        />
+        <Text style={styles.articleText} numberOfLines={2}>
+          {item.recipeName}
+        </Text>
+        <Text style={styles.articleDescription} numberOfLines={3}>
+          {recipeDescription}
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -50,7 +74,7 @@ const styles = StyleSheet.create({
   },
   articleImage: {
     width: "100%",
-   
+    height: hp(22),
     borderRadius: 35,
     backgroundColor: "rgba(0, 0, 0, 0.05)", // bg-black/5
   },
@@ -69,5 +93,6 @@ const styles = StyleSheet.create({
   },
   row: {
     justifyContent: "space-between", // Align columns evenly
+    marginBottom: hp(1),
   },
 });

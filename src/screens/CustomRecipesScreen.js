@@ -20,15 +20,11 @@ import {
     const dispatch = useDispatch();
   
     const route = useRoute();
-    const { recipe } = route.params || {}; // Pass the  object as a parameter
-    console.log('recipe',recipe);
+    const { recipe, index = 0 } = route.params || {}; // Pass the  object as a parameter
     
     const favoriteRecipe = useSelector(
       (state) => state.favorites.favoriterecipes
     );
-    console.log('favoriteRecipe from custom',favoriteRecipe);
-    
-    const isFavourite = favoriteRecipe.includes(recipe.idCategory); // Adjust this according to your recipe structure
   
     if (!recipe) {
       return (
@@ -37,6 +33,18 @@ import {
         </View>
       );
     }
+
+    const isFavourite = favoriteRecipe.some((favoriteItem) => {
+      if (recipe.idFood && favoriteItem.idFood) {
+        return favoriteItem.idFood === recipe.idFood;
+      }
+
+      return (
+        favoriteItem.title === recipe.title &&
+        favoriteItem.image === recipe.image &&
+        favoriteItem.description === recipe.description
+      );
+    });
   
     const handleToggleFavorite = () => {
       dispatch(toggleFavorite(recipe)); // Adjust the action to handle recipe
@@ -51,7 +59,13 @@ import {
         {/* Recipe Image */}
         <View style={styles.imageContainer} testID="imageContainer">
         {recipe.image && (
-            <Image source={{ uri: recipe.image }} style={styles.recipeImage} />
+            <Image
+              source={{ uri: recipe.image }}
+              style={[
+                styles.recipeImage,
+                { height: index % 3 === 0 ? hp(25) : hp(35) },
+              ]}
+            />
           )}
         </View>
         <View
@@ -61,7 +75,7 @@ import {
             onPress={() => navigation.goBack()}
             style={styles.backButton}
           >
-            <Text>Back</Text>
+            <Text>GoBack</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleToggleFavorite}
@@ -97,7 +111,6 @@ import {
     },
     recipeImage: {
       width: wp(98),
-      height: hp(50),
       borderRadius: 35,
       borderBottomLeftRadius: 40,
       borderBottomRightRadius: 40,
@@ -145,6 +158,13 @@ import {
     contentText: {
       fontSize: hp(1.6),
       color: "#4B5563",
+    },
+    title: {
+      fontSize: hp(2.5),
+      fontWeight: "bold",
+      color: "#4B5563",
+      textAlign: "center",
+      marginTop: hp(5),
     },
   });
   

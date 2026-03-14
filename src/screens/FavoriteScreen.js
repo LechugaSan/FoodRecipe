@@ -20,16 +20,11 @@ export default function FavoriteScreen() {
   // Assuming you have a similar structure for recipes in your Redux store
   const favoriteRecipes = useSelector((state) => state.favorites);
   const favoriteRecipesList = favoriteRecipes?.favoriterecipes || [];
-  console.log(favoriteRecipes.favoriterecipes);
-  console.log('favoriteRecipesList',favoriteRecipesList);
-  
-  
 
   if (favoriteRecipesList.length === 0) {
     return (
       <View style={styles.emptyContainer}>
         <Text style={styles.emptyText}>No favorite recipes yet!</Text>
-        {/* add back button */}
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={{
@@ -50,7 +45,7 @@ export default function FavoriteScreen() {
   return (
     <>
       {/* Heading */}
-      <View testID="FavoriteRecipes">
+      <View testID="favoriteRecipes">
         <Text
           style={{ fontSize: hp(3.8), marginTop: hp(4), marginLeft: 20 }}
           className="font-semibold text-neutral-600"
@@ -73,7 +68,31 @@ export default function FavoriteScreen() {
       >
         <Text style={{ color: "#fff" }}>Go back</Text>
       </TouchableOpacity>
-    
+
+      <FlatList
+        data={favoriteRecipesList}
+        contentContainerStyle={styles.listContentContainer}
+        keyExtractor={(item) => item.idFood || item.idC || item.recipeId}
+        renderItem={({ item }) => {
+          const truncatedTitle =
+            item.recipeName.length > 20
+              ? `${item.recipeName.slice(0, 20)}...`
+              : item.recipeName;
+
+          return (
+            <TouchableOpacity
+              style={styles.cardContainer}
+              onPress={() => navigation.navigate("RecipeDetail", item)}
+              activeOpacity={0.8}
+            >
+              <Image source={{ uri: item.recipeImage }} style={styles.recipeImage} />
+              <View style={styles.recipeContent}>
+                <Text style={styles.recipeTitle}>{truncatedTitle}</Text>
+              </View>
+            </TouchableOpacity>
+          );
+        }}
+      />
     </>
   );
 }
@@ -115,5 +134,9 @@ const styles = StyleSheet.create({
     fontSize: hp(2),
     fontWeight: "bold",
     color: "#4B5563", // text-neutral-700
+  },
+  recipeContent: {
+    flex: 1,
+    justifyContent: "center",
   },
 });
